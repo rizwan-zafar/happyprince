@@ -12,7 +12,7 @@ const handle = app.getRequestHandler();
 
 // Files that admins upload after the app has started are not known to Next's
 // static server until the next restart, so serve /uploads/* straight from disk.
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "public", "uploads"));
 const TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
