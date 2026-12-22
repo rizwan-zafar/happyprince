@@ -1,0 +1,100 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  @@map("admins")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?   @db.Text
+  status      Status    @default(ACTIVE)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id           Int           @id @default(autoincrement())
+  title        String        @db.VarChar(300)
+  slug         String        @unique
+  description  String?       @db.Text
+  price        Decimal?      @db.Decimal(10, 2)
+  currency     String        @default("USD") @db.VarChar(3)
+  affiliateUrl String        @db.VarChar(2000)
+  image        String?       @db.VarChar(1000)
+  status       Status        @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  categoryId   Int
+  category     Category      @relation(fields: [categoryId], references: [id])
+  opens        ProductOpen[]
+
+  @@index([categoryId])
+  @@index([createdAt])
+  @@map("products")
+}
+
+model ProductOpen {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt, productId])
+  @@map("product_opens")
+}
+
+model Guide {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  excerpt   String?  @db.Text
+  content   String   @db.LongText
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("guides")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+model SiteSettings {
+  id           Int    @id
+  tagline      String
+  footerText   String @db.Text
+  contactEmail String
+  amazonTag    String @default("")
+
+  @@map("site_settings")
+}
